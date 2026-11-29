@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SYS://daniel.io — terminal</title>
   <link rel="stylesheet" href="mobile.css">
 </head>
@@ -23,13 +23,14 @@
     <div class="hint-chip" onclick="runCmd('help')">help</div>
     <div class="hint-chip" onclick="runCmd('ls')">ls</div>
     <div class="hint-chip" onclick="runCmd('clear')">clear</div>
-    <div class="hint-chip" onclick="runCmd('open guevara')">open guevara</div>
+    <div class="hint-chip" onclick="runCmd('open guatemala')">open guatemala</div>
     <div class="hint-chip" onclick="runCmd('about')">about</div>
   </div>
 
   <div id="input-row">
     <span class="prompt-sign">$</span>
     <input id="cmd-input" type="text"
+           enterkeyhint="send"
            autocomplete="off"
            autocorrect="off"
            autocapitalize="off"
@@ -39,6 +40,35 @@
   </div>
 
 </div>
+
+<!-- Logo ASCII como texto plano: aquí no hay que escapar backticks ni barras invertidas -->
+<script id="ascii-logo" type="text/plain">
+              _-o#&&*''''?d:>b\_
+          _o/"`''  '',, dMF9MMMMMHo_
+       .o&#'        `"MbHMMMMMMMMMMMHo.
+     .o"" '         vodM*$&&HMMMMMMMMMM?.
+    ,'              $M&ood,~'`(&##MMMMMMH\
+   /               ,MMMMMMM#b?#bobMMMMHMMML
+  &              ?MMMMMMMMMMMMMMMMM7MMM$R*Hk
+ ?$.            :MMMMMMMMMMMMMMMMMMM/HMMM|`*L
+|               |MMMMMMMMMMMMMMMMMMMMbMH'   T,
+$H#:            `*MMMMMMMMMMMMMMMMMMMMb#}'  `?
+]MMH#             ""*""""*#MMMMMMMMMMMMM'    -
+MMMMMb_                   |MMMMMMMMMMMP'     :
+HMMMMMMMHo                 `MMMMMMMMMT       .
+?MMMMMMMMP                  9MMMMMMMM}       -
+-?MMMMMMM                  |MMMMMMMMM?,d-    '
+ :|MMMMMM-                 `MMMMMMMMT .M|.   :
+  .9MMM[                    &MMMMM*' `'    .
+   :9MMk                    `MMM#"        -
+     &M}                     `          .-
+      `&.                             .
+        `~,   .                     ./
+            . _                  .-
+              '`--._,dd###pp=""'
+</script>
+
 <script src="mobile.js"></script>
 </body>
 </html>
+

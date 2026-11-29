@@ -29,12 +29,14 @@ html, body {
   font-family: 'Courier New', Courier, monospace;
   font-size: 14px;
   overflow: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* ── LAYOUT PRINCIPAL ── */
 #app {
   display: flex;
   flex-direction: column;
+  height: 100vh;   /* fallback para navegadores sin dvh */
   height: 100dvh;
 }
 
@@ -85,14 +87,16 @@ html, body {
 }
 
 /* ── ÁREA DE OUTPUT ── */
+/* min-height:0 permite que el flex hijo se encoja y haga scroll */
 #output {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  scroll-behavior: smooth;
 }
 
 #output::-webkit-scrollbar       { width: 3px; }
@@ -101,6 +105,7 @@ html, body {
 
 /* ── LÍNEAS DE TERMINAL ── */
 .line {
+  flex-shrink: 0;
   line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
@@ -129,6 +134,8 @@ html, body {
   padding-left: 14px;
   display: block;
   line-height: 1.8;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .t-link::before { content: '→ '; }
@@ -142,6 +149,7 @@ html, body {
 
 /* ── BLOQUE CON BORDE IZQUIERDO ── */
 .section-block {
+  flex-shrink: 0;
   border-left: 2px solid var(--cyan-dim);
   margin: 4px 0;
   padding-left: 8px;
@@ -187,6 +195,8 @@ html, body {
   cursor: pointer;
   white-space: nowrap;
   letter-spacing: 0.5px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hint-chip:active {
@@ -211,15 +221,20 @@ html, body {
   flex-shrink: 0;
 }
 
+/* 16px evita el zoom automático de iOS al enfocar el input */
 #cmd-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   color: var(--cyan);
   font-family: 'Courier New', monospace;
-  font-size: 14px;
+  font-size: 16px;
   caret-color: var(--cyan);
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 #cmd-input::placeholder { color: var(--muted); }
@@ -235,6 +250,8 @@ html, body {
   border-radius: 2px;
   letter-spacing: 1px;
   flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #send-btn:active { background: var(--cyan-ghost); }

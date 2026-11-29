@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bugambilias</title>
+<style>
+  :root{
+    --leaf-fallen:#6b5c3f;
+    --bract-1:#d6249f;
+    --bract-2:#e91e63;
+    --bract-3:#c2185b;
+    --bract-y1:#ffcf3f;
+    --bract-y2:#ffb400;
+    --bract-y3:#f2a900;
+    --flower:#fff6e0;
+    --stamen:#e8b84b;
+    --leaf-1:#3b5a23;
+    --leaf-2:#557a34;
+    --stem:#2b2b2b;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;height:100dvh;margin:0;width:100%;}
+  body{
+    background:linear-gradient(180deg,#d7d7d7 0%,#a8a8a8 28%,#6e6e6e 44%,#2a2a2a 58%,#0a0a0a 76%,#000 100%);
+    overflow:hidden;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  svg{
+    width:100vw;
+    height:100dvh;
+    display:block;
+  }
+
+  .mist{
+    position:fixed; inset:0; pointer-events:none; z-index:2;
+    background:radial-gradient(ellipse at 50% 62%, rgba(220,220,220,.10), transparent 60%),
+               radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.35), transparent 55%);
+  }
+
+  .sway{
+    transform-box:fill-box;
+    transform-origin:50% 100%;
+    animation:sway 6s ease-in-out infinite;
+  }
+  .sway.b{animation-duration:7.4s;animation-delay:-1.2s;}
+  .sway.c{animation-duration:5.3s;animation-delay:-3s;}
+  .sway.d{animation-duration:8.2s;animation-delay:-2s;}
+
+  @keyframes sway{
+    0%,100%{transform:rotate(-2.4deg);}
+    50%{transform:rotate(2.8deg);}
+  }
+
+  .petal-fall{
+    transform-box:fill-box;
+    transform-origin:50% 50%;
+    animation:fall linear infinite;
+    opacity:0;
+  }
+  @keyframes fall{
+    0%{transform:translate(0,0) rotate(0deg);opacity:0;}
+    8%{opacity:.9;}
+    88%{opacity:.6;}
+    100%{transform:translate(var(--dx,-30px),480px) rotate(220deg);opacity:0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sway,.petal-fall{animation:none;opacity:1;}
+  }
+
+  .clickable{
+    cursor:pointer;
+    transform-box:fill-box;
+    transform-origin:50% 100%;
+  }
+  .clickable.pop{animation:pop .6s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes pop{
+    0%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 0 transparent);}
+    35%{transform:scale(1.4) rotate(8deg);filter:drop-shadow(0 0 10px rgba(255,214,64,.8));}
+    65%{transform:scale(.9) rotate(-6deg);}
+    100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 0 transparent);}
+  }
+</style>
+</head>
+<body>
+<div class="mist"></div>
+<svg id="scene" viewBox="0 0 700 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="leaf">
+      <path d="M0,0 C10,-18 30,-18 38,0 C30,18 10,18 0,0 Z" fill="var(--leaf-1)"/>
+      <path d="M0,0 C10,-6 26,-6 38,0" stroke="var(--leaf-2)" stroke-width="1" fill="none" opacity=".6"/>
+    </g>
+    <g id="leaf-fallen">
+      <path d="M0,0 C10,-18 30,-18 38,0 C30,18 10,18 0,0 Z" fill="var(--leaf-fallen)"/>
+    </g>
+    <g id="bract">
+      <path d="M0,0 C-6,-20 -2,-42 10,-54 C22,-42 26,-20 20,0 C14,6 6,6 0,0 Z"/>
+    </g>
+    <g id="truebloom">
+      <path d="M0,0 L2,-10 L4,0 Z" fill="var(--flower)"/>
+      <circle cx="2" cy="-11" r="1.4" fill="var(--stamen)"/>
+    </g>
+    <g id="cluster">
+      <use href="#bract" fill="var(--bract-1)" transform="rotate(-18)"/>
+      <use href="#bract" fill="var(--bract-2)" transform="rotate(2)"/>
+      <use href="#bract" fill="var(--bract-3)" transform="rotate(20)"/>
+      <use href="#truebloom" transform="translate(-3,-30) rotate(-10)"/>
+      <use href="#truebloom" transform="translate(5,-34) rotate(8)"/>
+      <use href="#truebloom" transform="translate(1,-40)"/>
+    </g>
+    <g id="cluster-yellow">
+      <use href="#bract" fill="var(--bract-y1)" transform="rotate(-18)"/>
+      <use href="#bract" fill="var(--bract-y2)" transform="rotate(2)"/>
+      <use href="#bract" fill="var(--bract-y3)" transform="rotate(20)"/>
+      <use href="#truebloom" transform="translate(-3,-30) rotate(-10)"/>
+      <use href="#truebloom" transform="translate(5,-34) rotate(8)"/>
+      <use href="#truebloom" transform="translate(1,-40)"/>
+    </g>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dadada"/>
+      <stop offset=".55" stop-color="#a8a8a8"/>
+      <stop offset="1" stop-color="#8a8a8a"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#222"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="50%" cy="100%" r="75%">
+      <stop offset="0" stop-color="#f0f0f0" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f0f0f0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f2ead2" stop-opacity=".38"/>
+      <stop offset=".6" stop-color="#f2ead2" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#f2ead2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="fogBlur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="700" height="530" fill="url(#skyGrad)"/>
+  <rect x="0" y="360" width="700" height="200" fill="url(#haze)"/>
+  <path d="M0,500 C100,470 180,512 260,486 C340,460 420,502 500,480 C580,458 650,496 700,478 L700,532 L0,532 Z" fill="#767c84" opacity=".5"/>
+  <path d="M0,520 C120,498 220,530 320,505 C420,480 520,516 620,498 C660,492 680,500 700,496 L700,532 L0,532 Z" fill="#54585d" opacity=".7"/>
+  <rect id="groundRect" x="0" y="520" width="700" height="280" fill="url(#groundGrad)"/>
+
+  <g stroke="#0b0b0b" stroke-width="2" fill="none" stroke-linecap="round" opacity=".92">
+    <path d="M575,522 L568,428"/>
+    <path d="M568,428 L530,384"/>
+    <path d="M568,428 L605,380"/>
+    <path d="M530,384 L508,352"/>
+    <path d="M530,384 L545,346"/>
+    <path d="M605,380 L625,344"/>
+    <path d="M605,380 L588,340"/>
+    <path d="M568,428 L572,392"/>
+  </g>
+
+  <g stroke="#0e0e0e" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6">
+    <path d="M40,528 L44,498"/>
+    <path d="M44,498 L34,478"/>
+    <path d="M44,498 L56,480"/>
+    <path d="M645,530 L640,505"/>
+    <path d="M640,505 L652,488"/>
+  </g>
+
+  <g transform="translate(608,86)">
+    <circle r="115" fill="url(#sunGlow)"/>
+    <g id="sunShapes" filter="url(#fogBlur)" fill="#f2ecd8" stroke="#f2ecd8">
+      <circle r="20" fill="none" stroke-width="2" opacity=".75"/>
+      <circle r="34" fill="none" stroke-width="1.6" opacity=".55" stroke-dasharray="4 6"/>
+      <circle r="50" fill="none" stroke-width="1.6" opacity=".4"/>
+      <circle r="10" stroke="none" opacity=".85"/>
+      <line x1="0" y1="0" x2="58" y2="-22" stroke-width="2" opacity=".7"/>
+      <line x1="0" y1="0" x2="-46" y2="-40" stroke-width="2" opacity=".6"/>
+      <line x1="0" y1="0" x2="-58" y2="18" stroke-width="2" opacity=".7"/>
+      <line x1="0" y1="0" x2="18" y2="60" stroke-width="2" opacity=".55"/>
+      <line x1="0" y1="0" x2="66" y2="8" stroke-width="2" opacity=".6"/>
+      <polygon points="40,-50 60,-34 34,-30" stroke="none" opacity=".65"/>
+      <polygon points="-55,-15 -35,-30 -30,-5" fill="none" stroke-width="1.8" opacity=".6"/>
+      <polygon points="8,45 33,55 13,65" stroke="none" opacity=".55"/>
+    </g>
+  </g>
+
+  <path d="M60,780 C40,600 120,520 90,400 C60,280 180,240 160,120 C150,60 220,20 260,-10"
+        stroke="var(--stem)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M160,120 C220,110 260,150 310,140" stroke="var(--stem)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M90,400 C40,410 10,460 -20,470" stroke="var(--stem)" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <use href="#leaf" transform="translate(70,700) rotate(-30) scale(.9)"/>
+  <use href="#leaf" transform="translate(110,560) rotate(40) scale(1.1)"/>
+  <use href="#leaf" transform="translate(70,340) rotate(-50) scale(.8)"/>
+  <use href="#leaf" transform="translate(180,200) rotate(20) scale(1)"/>
+  <use href="#leaf" transform="translate(230,60) rotate(-15) scale(.9)"/>
+  <use href="#leaf" transform="translate(-10,440) rotate(60) scale(.8)"/>
+
+  <g class="sway a"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(50,760) rotate(10) scale(1.3)"/></g></g>
+  <g class="sway b"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(130,600) rotate(-8) scale(1.1)"/></g></g>
+  <g class="sway c"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(70,480) rotate(15) scale(1.4)"/></g></g>
+  <g class="sway d"><g class="clickable" onclick="bloom(this)"><use href="#cluster-yellow" transform="translate(20,420) rotate(-20) scale(1)"/></g></g>
+  <g class="sway a"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(150,340) rotate(6) scale(1.2)"/></g></g>
+  <g class="sway b"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(90,220) rotate(-12) scale(1)"/></g></g>
+  <g class="sway c"><g class="clickable" onclick="bloom(this)"><use href="#cluster-yellow" transform="translate(200,160) rotate(18) scale(1.3)"/></g></g>
+  <g class="sway d"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(260,80) rotate(-10) scale(1.1)"/></g></g>
+  <g class="sway a"><g class="clickable" onclick="bloom(this)"><use href="#cluster" transform="translate(310,130) rotate(20) scale(.9)"/></g></g>
+  <g class="sway b"><g class="clickable" onclick="bloom(this)"><use href="#cluster-yellow" transform="translate(180,40) rotate(-6) scale(1)"/></g></g>
+
+  <g class="petal-fall" style="animation-duration:9s;animation-delay:0s;--dx:-40px;">
+    <path d="M280,60 C286,50 296,50 300,60 C296,68 286,68 280,60Z" fill="var(--bract-1)"/>
+  </g>
+  <g class="petal-fall" style="animation-duration:11s;animation-delay:3s;--dx:20px;">
+    <path d="M150,300 C156,292 166,292 170,300 C166,308 156,308 150,300Z" fill="var(--bract-2)"/>
+  </g>
+  <g class="petal-fall" style="animation-duration:8s;animation-delay:5.5s;--dx:-15px;">
+    <path d="M100,500 C106,492 116,492 120,500 C116,508 106,508 100,500Z" fill="var(--bract-3)"/>
+  </g>
+  <g class="petal-fall" style="animation-duration:10s;animation-delay:1.5s;--dx:30px;">
+    <path d="M220,150 C226,142 236,142 240,150 C236,158 226,158 220,150Z" fill="var(--bract-1)"/>
+  </g>
+
+  <g id="ground">
+    <ellipse cx="330" cy="794" rx="430" ry="42" fill="rgba(10,10,14,.35)"/>
+  </g>
+</svg>
+<script>
+  function bloom(el){
+    el.classList.remove('pop');
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=> el.classList.add('pop'));
+    });
+  }
+  document.querySelectorAll('.clickable').forEach(function(el){
+    el.addEventListener('animationend', function(){ el.classList.remove('pop'); });
+  });
+
+  (function(){
+    var ns='http://www.w3.org/2000/svg';
+    var sunShapes=document.getElementById('sunShapes');
+    var pts=[];
+    var turns=2.3;
+    for(var t=0;t<=1;t+=0.02){
+      var ang=t*turns*2*Math.PI;
+      var r=4+t*46;
+      pts.push((r*Math.cos(ang)).toFixed(1)+','+(r*Math.sin(ang)).toFixed(1));
+    }
+    var spiral=document.createElementNS(ns,'polyline');
+    spiral.setAttribute('points', pts.join(' '));
+    spiral.setAttribute('fill','none');
+    spiral.setAttribute('stroke-width','2');
+    spiral.setAttribute('opacity','.65');
+    spiral.setAttribute('transform','translate(-25,20)');
+    sunShapes.appendChild(spiral);
+  })();
+
+  (function(){
+    var colors = ['var(--bract-1)','var(--bract-2)','var(--bract-3)','var(--bract-y1)','var(--bract-y2)','var(--bract-y3)'];
+    var ns = 'http://www.w3.org/2000/svg';
+    var scene = document.getElementById('scene');
+    var groundRect = document.getElementById('groundRect');
+    var ground = document.getElementById('ground');
+    var baseW = 700, baseH = 800, horizon = 520, baseRatio = baseH / baseW;
+
+    function layout(){
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var ratio = vh / vw;
+      var h = ratio > baseRatio ? Math.ceil(baseW * ratio) : baseH;
+
+      scene.setAttribute('viewBox', '0 0 ' + baseW + ' ' + h);
+      groundRect.setAttribute('height', h - horizon);
+
+      Array.prototype.slice.call(ground.children).forEach(function(child){
+        if(child.tagName.toLowerCase() !== 'ellipse') ground.removeChild(child);
+      });
+
+      var groundSpan = h - 600;
+      var areaRatio = Math.max(1, (h - horizon) / (baseH - horizon));
+      var count = Math.min(420, Math.round(130 * areaRatio));
+      for(var i=0;i<count;i++){
+        var isLeaf = Math.random() < 0.3;
+        var x = -25 + Math.random()*750;
+        var y = 600 + Math.pow(Math.random(),1.7)*groundSpan;
+        var rot = Math.floor(Math.random()*360);
+        var scale = (0.2 + Math.random()*0.36).toFixed(2);
+        var href = isLeaf ? (Math.random()<0.4 ? '#leaf-fallen' : '#leaf') : '#bract';
+        var use = document.createElementNS(ns,'use');
+        use.setAttribute('href', href);
+        if(!isLeaf){ use.setAttribute('fill', colors[Math.floor(Math.random()*colors.length)]); }
+        use.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+rot+') scale('+scale+')');
+        use.setAttribute('opacity', (0.7+Math.random()*0.3).toFixed(2));
+        ground.appendChild(use);
+      }
+    }
+
+    var resizeTimer;
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(layout, 150);
+    });
+    layout();
+  })();
+</script>
+</body>
+</html>

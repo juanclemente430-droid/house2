@@ -8,7 +8,7 @@
    3. COMANDOS      — objeto CMDS con cada comando
    4. HELPERS       — funciones para añadir líneas al output
    5. EJECUTAR      — parseo y despacho de comandos
-   6. TECLADO       — Enter y flechas arriba/abajo
+   6. TECLADO       — Enter, flechas y ajuste al teclado móvil
    7. RENDERERS     — artículos renderizados en terminal
    8. BOOT          — secuencia de arranque animada
    ============================================= */
@@ -32,20 +32,19 @@ const ARTICULOS = {
     render: true,
     tags:   ['imperialismo', 'latinoamerica', 'cia'],
   },
+  flores: {
+  titulo: 'Bugambilias',
+  desc:   'Escena interactiva de bugambilias',
+  url:    'flores.html',
+  tags:   ['arte', 'interactivo'],
+},
 };
 
-const ASCII_LOGO = `
-      _-o#&&*''''?d:>b\\_
-  _o/\`"''  '',, dMF9MMMHo_
- .o&#'        \`"MbHMMMMMHo.
- ,'              vodM*$&&HML
-/               ,MMMMMMM#b?#\\
-&              ?MMMMMMMMMMM7M
-?$.           :MMMMMMMMMMMM/H
-|             |MMMMMMMMMMMMbM
-]MMH#          \`*MMMMMMMMMMb
-MMMMMb_               |MMMMM
-HMMMMMHo              \`MMMMT`;
+// El dibujo ASCII vive en el HTML (<script id="ascii-logo" type="text/plain">)
+// porque contiene backticks y barras invertidas que rompen un template literal.
+const ASCII_LOGO = (document.getElementById('ascii-logo')?.textContent || '')
+  .replace(/^\n/, '')
+  .replace(/\s+$/, '');
 
 
 // ─────────────────────────────────────────────
@@ -54,6 +53,15 @@ HMMMMMHo              \`MMMMT`;
 
 let historial = [];
 let histIdx   = -1;
+
+// Evita que "constructor", "toString", etc. cuenten como comandos/artículos
+const tiene = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+
+// Escapa texto para usarlo dentro de innerHTML
+const esc = s => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
 
 
 // ─────────────────────────────────────────────
@@ -75,8 +83,8 @@ const CMDS = {
     ];
     cmds.forEach(([cmd, desc]) => {
       addRaw(
-        `<span style="color:var(--green);padding-left:14px;">${cmd.padEnd(18)}</span>` +
-        `<span style="color:var(--muted);">${desc}</span>`
+        `<span style="color:var(--green);padding-left:14px;">${esc(cmd.padEnd(18))}</span>` +
+        `<span style="color:var(--muted);">${esc(desc)}</span>`
       );
     });
     addBlank();
@@ -87,7 +95,7 @@ const CMDS = {
     const bloque = document.createElement('div');
     bloque.className = 'section-block';
 
-    Object.entries(ARTICULOS).forEach(([key]) => {
+    Object.keys(ARTICULOS).forEach(key => {
       const a = document.createElement('a');
       a.className   = 't-link';
       a.textContent = key + '.html';
@@ -98,6 +106,7 @@ const CMDS = {
     document.getElementById('output').appendChild(bloque);
     addOut(`${Object.keys(ARTICULOS).length} archivo(s) encontrado(s)`);
     addBlank();
+    scrollDown();
   },
 
   about() {
@@ -110,11 +119,18 @@ const CMDS = {
   },
 
   ascii() {
+    if (!ASCII_LOGO) {
+      addErr('no se encontró el logo ASCII.');
+      return;
+    }
     const pre = document.createElement('pre');
-    pre.style.cssText = 'color:var(--cyan-dim);font-size:11px;line-height:1.2;padding-left:14px;margin:4px 0;';
+    pre.style.cssText =
+      'color:var(--cyan-dim);font-size:11px;line-height:1.2;' +
+      'padding-left:14px;margin:4px 0;overflow-x:auto;';
     pre.textContent = ASCII_LOGO;
     document.getElementById('output').appendChild(pre);
     addBlank();
+    scrollDown();
   },
 
   clear() {
@@ -129,75 +145,44 @@ const CMDS = {
       return;
     }
 
-    const art = ARTICULOS[key];
-    if (!art) {
+    if (!tiene(ARTICULOS, key)) {
       addErr(`archivo "${key}" no encontrado. Usa "ls" para ver opciones.`);
       return;
     }
 
-    // Si el artículo tiene render:true, lo mostramos
-    // directo en la terminal sin navegar a otro HTML
+    const art = ARTICULOS[key];
+
+    // render:true → se muestra directo en la terminal
     if (art.render) {
-      addHead('CARGANDO');
-      addInfo(`▸ ${art.titulo}`);
-      addOut(art.desc);
-      addBlank();
-
-      let dots = 0;
-      const loadLine = document.createElement('div');
-      loadLine.className   = 'line out';
-      loadLine.textContent = 'Cargando';
-      document.getElementById('output').appendChild(loadLine);
-      scrollDown();
-
-      const iv = setInterval(() => {
-        dots++;
-        loadLine.textContent = 'Cargando' + '.'.repeat(dots % 4);
-        if (dots >= 6) {
-          clearInterval(iv);
-          loadLine.remove();
-          // Llama al renderer cuyo nombre coincide con la clave
+      animarCarga(art, 'CARGANDO', 6, 200, loadLine => {
+        loadLine.remove();
+        if (tiene(RENDERERS, key)) {
           RENDERERS[key]();
+        } else {
+          addErr('este artículo aún no tiene contenido.');
+          addBlank();
         }
-      }, 200);
-
+      });
       return;
     }
 
-    // Si tiene url, navegamos
-    addHead('ABRIENDO ARCHIVO');
-    addInfo(`▸ ${art.titulo}`);
-    addOut(art.desc);
-    addBlank();
-
-    let dots = 0;
-    const loadLine = document.createElement('div');
-    loadLine.className   = 'line out';
-    loadLine.textContent = 'Cargando';
-    document.getElementById('output').appendChild(loadLine);
-    scrollDown();
-
-    const iv = setInterval(() => {
-      dots++;
-      loadLine.textContent = 'Cargando' + '.'.repeat(dots % 4);
-      if (dots >= 8) {
-        clearInterval(iv);
-        if (art.url && art.url !== '#') {
-          window.location.href = art.url;
-        } else {
-          loadLine.textContent = 'Artículo en construcción.';
-          addErr('Este artículo aún no está disponible.');
-          addBlank();
-        }
+    // url → navegamos a otra página
+    animarCarga(art, 'ABRIENDO ARCHIVO', 8, 220, loadLine => {
+      if (art.url && art.url !== '#') {
+        window.location.href = art.url;
+      } else {
+        loadLine.textContent = 'Artículo en construcción.';
+        addErr('Este artículo aún no está disponible.');
+        addBlank();
       }
-    }, 220);
+    });
   },
 
   tags(args) {
     const tag = (args[0] || '').toLowerCase();
 
     if (!tag) {
-      addErr('uso: tags <etiqueta>  (ej: tags marxismo)');
+      addErr('uso: tags <etiqueta>  (ej: tags imperialismo)');
       const todas = [...new Set(Object.values(ARTICULOS).flatMap(a => a.tags))];
       addOut('etiquetas disponibles: ' + todas.join(', '));
       return;
@@ -225,6 +210,7 @@ const CMDS = {
 
     document.getElementById('output').appendChild(bloque);
     addBlank();
+    scrollDown();
   },
 };
 
@@ -268,16 +254,50 @@ function scrollDown() {
 
 // Imprime un array de líneas con delay entre cada una.
 // Cada elemento puede ser string o [string, clase].
-function printSec(lineas, stepMs = 35) {
-  return new Promise(async resolve => {
-    for (const item of lineas) {
-      const [texto, clase] = Array.isArray(item) ? item : [item, 'info'];
-      await new Promise(r => setTimeout(r, stepMs));
-      if (texto === '') addBlank();
-      else addLine(clase, texto);
+async function printSec(lineas, stepMs = 35) {
+  for (const item of lineas) {
+    const [texto, clase] = Array.isArray(item) ? item : [item, 'info'];
+    await new Promise(r => setTimeout(r, stepMs));
+    if (texto === '') addBlank();
+    else addLine(clase, texto);
+  }
+}
+
+// Cabecera + línea "Cargando..." animada; al terminar llama a alTerminar(loadLine)
+function animarCarga(art, cabecera, pasos, ms, alTerminar) {
+  addHead(cabecera);
+  addInfo(`▸ ${art.titulo}`);
+  addOut(art.desc);
+  addBlank();
+
+  let dots = 0;
+  const loadLine = document.createElement('div');
+  loadLine.className   = 'line out';
+  loadLine.textContent = 'Cargando';
+  document.getElementById('output').appendChild(loadLine);
+  scrollDown();
+
+  const iv = setInterval(() => {
+    dots++;
+    loadLine.textContent = 'Cargando' + '.'.repeat(dots % 4);
+    if (dots >= pasos) {
+      clearInterval(iv);
+      alTerminar(loadLine);
     }
-    resolve();
-  });
+  }, ms);
+}
+
+// Enlace "volver al inicio" que se pone al final de cada artículo
+function addVolver() {
+  const volver = document.createElement('a');
+  volver.className   = 't-link';
+  volver.textContent = 'volver al inicio';
+  volver.onclick     = () => {
+    document.getElementById('output').innerHTML = '';
+    boot();
+  };
+  document.getElementById('output').appendChild(volver);
+  scrollDown();
 }
 
 
@@ -298,7 +318,7 @@ function runCmd(raw) {
   const cmd   = parts[0];
   const args  = parts.slice(1);
 
-  if (CMDS[cmd]) {
+  if (tiene(CMDS, cmd)) {
     CMDS[cmd](args);
   } else {
     addErr(`comando desconocido: "${cmd}"`);
@@ -337,6 +357,18 @@ document.getElementById('cmd-input').addEventListener('keydown', e => {
   }
 });
 
+// En iOS el teclado no reduce 100dvh: ajustamos la altura de la app
+// al viewport visible para que el input no quede tapado.
+if (window.visualViewport) {
+  const app = document.getElementById('app');
+  const ajustar = () => {
+    app.style.height = window.visualViewport.height + 'px';
+    window.scrollTo(0, 0);
+    scrollDown();
+  };
+  window.visualViewport.addEventListener('resize', ajustar);
+}
+
 
 // ─────────────────────────────────────────────
 // 7. RENDERERS
@@ -349,7 +381,7 @@ document.getElementById('cmd-input').addEventListener('keydown', e => {
 //   1. Agrégalo en ARTICULOS con render:true
 //   2. Crea aquí una función async con su nombre
 //   3. Usa printSec() para el contenido
-//   4. Termina con el bloque "volver al inicio"
+//   4. Termina con addVolver()
 
 const RENDERERS = {
 
@@ -366,24 +398,12 @@ const RENDERERS = {
     ]);
 
     addBlank();
-
-
-    addBlank();
     addLine('head', '════════════════════════════════════');
     addLine('head', '  FIN DEL DOCUMENTO');
     addLine('head', '════════════════════════════════════');
     addBlank();
 
-    // Enlace para volver al inicio
-    const volver = document.createElement('a');
-    volver.className   = 't-link';
-    volver.textContent = 'volver al inicio';
-    volver.onclick     = () => {
-      document.getElementById('output').innerHTML = '';
-      boot();
-    };
-    document.getElementById('output').appendChild(volver);
-    scrollDown();
+    addVolver();
   },
 
   // ── PLANTILLA PARA ARTÍCULOS FUTUROS ──────────
@@ -397,7 +417,7 @@ const RENDERERS = {
   //     'Contenido...',
   //   ]);
   //   addBlank();
-  //   // volver al inicio (copiar bloque de arriba)
+  //   addVolver();
   // },
 };
 
@@ -408,8 +428,8 @@ const RENDERERS = {
 
 async function boot() {
   const lines = [
-    { fn: addOut,   t: 'iniciando SYS://daniel.io...', delay: 0   },
-    { fn: addOut,   t: 'kernel v1.0 cargado.',          delay: 280 },
+    { fn: addOut,   t: 'iniciando SYS://daniel.io...',   delay: 0   },
+    { fn: addOut,   t: 'kernel v1.0 cargado.',           delay: 280 },
     { fn: addOut,   t: 'montando sistema de archivos...', delay: 180 },
     { fn: addOut,   t: 'OK',                             delay: 220 },
     { fn: addBlank, t: '',                               delay: 120 },
